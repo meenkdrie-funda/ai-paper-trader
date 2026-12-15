@@ -5,7 +5,7 @@
   "spread_pct": 0.001,
   "benchmark_ticker": "VWCE.DE",
   "benchmark_name": "FTSE All-World (VWCE)",
-  "gemini_model": "gemini-2.5-flash",
+  "gemini_model": "gemini-3.5-flash-lite",
   "watchlist": [
     "ASML.AS",
     "VWCE.DE",
