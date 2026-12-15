@@ -13,6 +13,7 @@
       <div>
         <h1 class="text-2xl md:text-3xl font-bold text-white">AI Paper Trading Dashboard</h1>
         <p id="market-summary" class="text-slate-400 text-sm mt-1">Laden van laatste AI-marktanalyse...</p>
+        <p id="ai-warning" class="hidden text-amber-400 text-sm mt-2"></p>
       </div>
       <div class="text-sm text-slate-400">
         Laatste update: <span id="last-updated" class="text-slate-200 font-medium">-</span>
@@ -67,13 +68,14 @@
     </section>
 
     <section class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-      <h2 class="text-lg font-semibold mb-4">Logboek & AI-Motivatie</h2>
+      <h2 class="text-lg font-semibold mb-4">Logboek &amp; AI-Motivatie</h2>
       <div id="trades-list" class="space-y-3"></div>
     </section>
   </div>
 
   <script>
     const fmtEur = (v) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(v);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     async function loadDashboard() {
       const bust = `?t=${Date.now()}`;
@@ -91,6 +93,11 @@
 
       document.getElementById('last-updated').textContent = portfolio.last_updated || '-';
       document.getElementById('market-summary').textContent = portfolio.market_summary_nl || 'Nog geen analyse beschikbaar.';
+      const warn = document.getElementById('ai-warning');
+      if (portfolio.last_ai_error) {
+        warn.textContent = 'Let op: de AI was bij de laatste run niet bereikbaar (' + portfolio.last_ai_error.slice(0, 160) + ')';
+        warn.classList.remove('hidden');
+      }
       document.getElementById('kpi-total').textContent = fmtEur(totalVal);
 
       const retEl = document.getElementById('kpi-return');
@@ -115,8 +122,8 @@
           const color = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
           return `
             <tr>
-              <td class="py-3 pr-4 font-semibold text-white">${sym}</td>
-              <td class="py-3 pr-4">${p.quantity}</td>
+              <td class="py-3 pr-4 font-semibold text-white">${esc(sym)}</td>
+              <td class="py-3 pr-4">${esc(p.quantity)}</td>
               <td class="py-3 pr-4">${fmtEur(p.avg_price_eur)}</td>
               <td class="py-3 pr-4">${fmtEur(p.current_price_eur)}</td>
               <td class="py-3 pr-4 font-medium ${color}">${pnl >= 0 ? '+' : ''}${fmtEur(pnl)} (${pnlPct.toFixed(1)}%)</td>
@@ -133,17 +140,21 @@
           const badge = t.action === 'BUY'
             ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
             : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+          const pnlTxt = (t.action === 'SELL' && t.realized_pnl_eur != null)
+            ? `<span class="${t.realized_pnl_eur >= 0 ? 'text-emerald-400' : 'text-rose-400'} text-sm font-medium">resultaat: ${t.realized_pnl_eur >= 0 ? '+' : ''}${fmtEur(t.realized_pnl_eur)}</span>`
+            : '';
           return `
             <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 text-xs font-bold rounded border ${badge}">${t.action}</span>
-                  <span class="font-semibold text-white">${t.quantity}x ${t.ticker}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded border ${badge}">${esc(t.action)}</span>
+                  <span class="font-semibold text-white">${esc(t.quantity)}x ${esc(t.ticker)}</span>
                   <span class="text-slate-400 text-sm">@ ${fmtEur(t.price_eur)} (kosten: ${fmtEur(t.cost_eur)})</span>
+                  ${pnlTxt}
                 </div>
-                <span class="text-xs text-slate-500">${t.date}</span>
+                <span class="text-xs text-slate-500">${esc(t.date)}</span>
               </div>
-              <p class="text-sm text-slate-300 mt-1">${t.reasoning_nl}</p>
+              <p class="text-sm text-slate-300 mt-1">${esc(t.reasoning_nl)}</p>
             </div>`;
         }).join('');
       }
@@ -154,7 +165,7 @@
           labels: history.map(h => h.date),
           datasets: [
             {
-              label: 'AI Portefeuille (€)',
+              label: 'AI Portefeuille (\u20ac)',
               data: history.map(h => h.total_value_eur),
               borderColor: '#38bdf8',
               backgroundColor: 'rgba(56, 189, 248, 0.1)',
@@ -162,7 +173,7 @@
               fill: true
             },
             {
-              label: 'Benchmark VWCE (€)',
+              label: 'Benchmark VWCE (\u20ac)',
               data: history.map(h => h.benchmark_value_eur),
               borderColor: '#94a3b8',
               borderDash: [5, 5],
