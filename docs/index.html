@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Paper Trading Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8 font-sans">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-white">AI Paper Trading Dashboard</h1>
+        <p id="market-summary" class="text-slate-400 text-sm mt-1">Laden van laatste AI-marktanalyse...</p>
+      </div>
+      <div class="text-sm text-slate-400">
+        Laatste update: <span id="last-updated" class="text-slate-200 font-medium">-</span>
+      </div>
+    </header>
+
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 uppercase">Portefeuillewaarde</p>
+        <p id="kpi-total" class="text-2xl font-bold mt-1">-</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 uppercase">Totaal Rendement</p>
+        <p id="kpi-return" class="text-2xl font-bold mt-1">-</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 uppercase">Vrije Cash</p>
+        <p id="kpi-cash" class="text-2xl font-bold mt-1">-</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 uppercase">Win-Rate</p>
+        <p id="kpi-winrate" class="text-2xl font-bold mt-1">-</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 col-span-2 lg:col-span-1">
+        <p class="text-xs text-slate-400 uppercase">Dagen Actief</p>
+        <p id="kpi-days" class="text-2xl font-bold mt-1">- / 90</p>
+      </div>
+    </section>
+
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <h2 class="text-lg font-semibold mb-4">Portefeuille vs. Benchmark (VWCE)</h2>
+      <div class="h-72">
+        <canvas id="performanceChart"></canvas>
+      </div>
+    </section>
+
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 overflow-x-auto">
+      <h2 class="text-lg font-semibold mb-4">Actieve Posities</h2>
+      <table class="w-full text-left text-sm">
+        <thead class="text-slate-400 border-b border-slate-800">
+          <tr>
+            <th class="py-2 pr-4">Ticker</th>
+            <th class="py-2 pr-4">Aantal</th>
+            <th class="py-2 pr-4">Gem. Aankoop</th>
+            <th class="py-2 pr-4">Huidige Koers</th>
+            <th class="py-2 pr-4">Ongerealiseerd W/V</th>
+            <th class="py-2">SL / TP</th>
+          </tr>
+        </thead>
+        <tbody id="positions-body" class="divide-y divide-slate-800"></tbody>
+      </table>
+    </section>
+
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <h2 class="text-lg font-semibold mb-4">Logboek & AI-Motivatie</h2>
+      <div id="trades-list" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <script>
+    const fmtEur = (v) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(v);
+
+    async function loadDashboard() {
+      const bust = `?t=${Date.now()}`;
+      const [portfolio, trades, history] = await Promise.all([
+        fetch(`./data/portfolio.json${bust}`).then(r => r.json()),
+        fetch(`./data/trades.json${bust}`).then(r => r.json()),
+        fetch(`./data/history.json${bust}`).then(r => r.json()),
+      ]);
+
+      const startCap = 10000;
+      const latest = history[history.length - 1] || { total_value_eur: startCap };
+      const totalVal = latest.total_value_eur;
+      const retEur = totalVal - startCap;
+      const retPct = (retEur / startCap) * 100;
+
+      document.getElementById('last-updated').textContent = portfolio.last_updated || '-';
+      document.getElementById('market-summary').textContent = portfolio.market_summary_nl || 'Nog geen analyse beschikbaar.';
+      document.getElementById('kpi-total').textContent = fmtEur(totalVal);
+
+      const retEl = document.getElementById('kpi-return');
+      retEl.textContent = `${retEur >= 0 ? '+' : ''}${fmtEur(retEur)} (${retPct.toFixed(2)}%)`;
+      retEl.className = `text-2xl font-bold mt-1 ${retEur >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('kpi-cash').textContent = fmtEur(portfolio.cash_eur);
+      const winRate = portfolio.closed_trades_total > 0
+        ? `${((portfolio.closed_trades_won / portfolio.closed_trades_total) * 100).toFixed(0)}%`
+        : 'n.v.t.';
+      document.getElementById('kpi-winrate').textContent = winRate;
+      document.getElementById('kpi-days').textContent = `${history.length} / 90`;
+
+      const posBody = document.getElementById('positions-body');
+      const entries = Object.entries(portfolio.positions || {});
+      if (entries.length === 0) {
+        posBody.innerHTML = '<tr><td colspan="6" class="py-4 text-slate-400">Geen openstaande posities.</td></tr>';
+      } else {
+        posBody.innerHTML = entries.map(([sym, p]) => {
+          const pnl = (p.current_price_eur - p.avg_price_eur) * p.quantity;
+          const pnlPct = ((p.current_price_eur - p.avg_price_eur) / p.avg_price_eur) * 100;
+          const color = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          return `
+            <tr>
+              <td class="py-3 pr-4 font-semibold text-white">${sym}</td>
+              <td class="py-3 pr-4">${p.quantity}</td>
+              <td class="py-3 pr-4">${fmtEur(p.avg_price_eur)}</td>
+              <td class="py-3 pr-4">${fmtEur(p.current_price_eur)}</td>
+              <td class="py-3 pr-4 font-medium ${color}">${pnl >= 0 ? '+' : ''}${fmtEur(pnl)} (${pnlPct.toFixed(1)}%)</td>
+              <td class="py-3 text-slate-400">${fmtEur(p.stop_loss_eur || 0)} / ${fmtEur(p.take_profit_eur || 0)}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      const tradesEl = document.getElementById('trades-list');
+      if (trades.length === 0) {
+        tradesEl.innerHTML = '<p class="text-slate-400 text-sm">Nog geen trades uitgevoerd.</p>';
+      } else {
+        tradesEl.innerHTML = [...trades].reverse().map(t => {
+          const badge = t.action === 'BUY'
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+          return `
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded border ${badge}">${t.action}</span>
+                  <span class="font-semibold text-white">${t.quantity}x ${t.ticker}</span>
+                  <span class="text-slate-400 text-sm">@ ${fmtEur(t.price_eur)} (kosten: ${fmtEur(t.cost_eur)})</span>
+                </div>
+                <span class="text-xs text-slate-500">${t.date}</span>
+              </div>
+              <p class="text-sm text-slate-300 mt-1">${t.reasoning_nl}</p>
+            </div>`;
+        }).join('');
+      }
+
+      new Chart(document.getElementById('performanceChart'), {
+        type: 'line',
+        data: {
+          labels: history.map(h => h.date),
+          datasets: [
+            {
+              label: 'AI Portefeuille (€)',
+              data: history.map(h => h.total_value_eur),
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56, 189, 248, 0.1)',
+              tension: 0.25,
+              fill: true
+            },
+            {
+              label: 'Benchmark VWCE (€)',
+              data: history.map(h => h.benchmark_value_eur),
+              borderColor: '#94a3b8',
+              borderDash: [5, 5],
+              tension: 0.25,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1' } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
+          }
+        }
+      });
+    }
+
+    loadDashboard().catch(() => {
+      document.getElementById('market-summary').textContent = 'Nog geen data gevonden. Draai eerst de GitHub Action handmatig.';
+    });
+  </script>
+</body>
+</html>

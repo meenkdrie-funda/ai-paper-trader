@@ -1,0 +1,23 @@
+{
+  "starting_cash_eur": 10000.0,
+  "max_position_pct": 0.20,
+  "fixed_fee_eur": 2.00,
+  "spread_pct": 0.001,
+  "benchmark_ticker": "VWCE.DE",
+  "benchmark_name": "FTSE All-World (VWCE)",
+  "gemini_model": "gemini-2.5-flash",
+  "watchlist": [
+    "ASML.AS",
+    "VWCE.DE",
+    "NVDA",
+    "AAPL",
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "META",
+    "TSLA",
+    "AMD",
+    "JPM",
+    "SAP.DE"
+  ]
+}
