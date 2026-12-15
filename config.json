@@ -3,9 +3,13 @@
   "max_position_pct": 0.20,
   "fixed_fee_eur": 2.00,
   "spread_pct": 0.001,
+  "max_stop_loss_pct": 0.15,
+  "default_stop_loss_pct": 0.08,
+  "default_take_profit_pct": 0.20,
   "benchmark_ticker": "VWCE.DE",
   "benchmark_name": "FTSE All-World (VWCE)",
   "gemini_model": "gemini-3.5-flash-lite",
+  "gemini_fallback_models": ["gemini-3.5-flash", "gemini-flash-latest"],
   "watchlist": [
     "ASML.AS",
     "VWCE.DE",
