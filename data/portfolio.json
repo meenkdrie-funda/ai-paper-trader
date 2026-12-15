@@ -2,7 +2,8 @@
   "cash_eur": 10000.0,
   "positions": {},
   "last_updated": "2026-12-15",
-  "market_summary_nl": "De marktomgeving toont enige zwakte in technologie en banken, met diverse aandelen die onder hun 50-daags voortschrijdend gemiddelde handelen. Aangezien we een voorzichtige kwantitatieve strategie hanteren en we geen openstaande posities hebben, kiezen we ervoor om de hand te drukken en alle assets op HOLD te zetten tot een duidelijker momentum zich aandient.",
+  "market_summary_nl": "De markten openen lager op 15 december 2026 onder druk van tegenvallende technologie- en bankaandelen, terwijl macro-economische zorgen en regelgeving rond chips op de voorgrond treden. Veel Amerikaanse tickers zijn vandaag niet verhandelbaar en voor alle aandelen geldt dat geduld en selectiviteit vereist zijn in deze vroege fase van de test. Gezien de neerwaartse trend en de transactiekosten handelen we vandaag niet en kiezen we volledig voor een houdersrol (HOLD).",
   "closed_trades_won": 0,
-  "closed_trades_total": 0
+  "closed_trades_total": 0,
+  "last_run_source": "workflow_dispatch"
 }
