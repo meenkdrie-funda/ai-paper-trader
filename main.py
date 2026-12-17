@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import shutil
 import time
@@ -32,16 +33,26 @@ class DailyPlan(BaseModel):
     decisions: list[TradeDecision]
 
 
+def clean(o):
+    if isinstance(o, float) and not math.isfinite(o):
+        return None
+    if isinstance(o, dict):
+        return {k: clean(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [clean(v) for v in o]
+    return o
+
+
 def load_json(path, default):
     if Path(path).exists():
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        return clean(json.loads(Path(path).read_text(encoding="utf-8")))
     return default
 
 
 def save_json_both(filename, payload):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     DOCS_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(payload, indent=2, ensure_ascii=False)
+    content = json.dumps(clean(payload), indent=2, ensure_ascii=False, allow_nan=False)
     (DATA_DIR / filename).write_text(content, encoding="utf-8")
     shutil.copyfile(DATA_DIR / filename, DOCS_DATA_DIR / filename)
 
@@ -88,7 +99,7 @@ def extract_headlines(ticker_obj, limit=6):
 def fetch_history(t):
     for attempt in range(3):
         try:
-            h = t.history(period="1y")
+            h = t.history(period="1y").dropna(subset=["Close"])
             if not h.empty:
                 return h
         except Exception:
@@ -288,11 +299,6 @@ def main():
     trades = load_json(DATA_DIR / "trades.json", [])
     history = load_json(DATA_DIR / "history.json", [])
 
-    if source == "schedule" and portfolio.get("last_updated") == today \
-            and portfolio.get("last_run_source") == "schedule":
-        print("Geplande run van vandaag is al gedraaid; overgeslagen.")
-        return
-
     eurusd = get_eur_usd_rate()
     tickers = list(dict.fromkeys(cfg["watchlist"] + list(portfolio["positions"].keys())
                                  + [cfg["benchmark_ticker"]]))
@@ -336,6 +342,8 @@ def main():
 
     bm = market.get(cfg["benchmark_ticker"])
     bm_price = bm["price_eur"] if bm else None
+    if bm_price is not None and not math.isfinite(bm_price):
+        bm_price = None
     prior = [h for h in history if h["date"] != today and h.get("benchmark_raw_eur")]
     base = prior[0]["benchmark_raw_eur"] if prior else bm_price
     bm_norm = round(cfg["starting_cash_eur"] * bm_price / base, 2) if bm_price and base else cfg["starting_cash_eur"]

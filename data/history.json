@@ -10,7 +10,7 @@
     "date": "2026-12-16",
     "total_value_eur": 10000.0,
     "cash_eur": 10000.0,
-    "benchmark_value_eur": NaN,
-    "benchmark_raw_eur": NaN
+    "benchmark_value_eur": null,
+    "benchmark_raw_eur": null
   }
 ]
