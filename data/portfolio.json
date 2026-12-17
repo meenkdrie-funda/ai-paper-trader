@@ -1,8 +1,8 @@
 {
   "cash_eur": 10000.0,
   "positions": {},
-  "last_updated": "2026-12-16",
-  "market_summary_nl": "Vandaag, 16 december 2026, zijn alle tickers niet verhandelbaar (tradable_today=false) en ontbreken actuele koersen. Er worden geen transacties verricht; de portefeuille blijft volledig in cash via een afwachtende HOLD-strategie.",
+  "last_updated": "2026-12-17",
+  "market_summary_nl": "De marktomgeving toont op dag 3 gemengde signalen in de techsector met sterke stijgingen bij chipgerelateerde aandelen zoals ASML en AMD door gunstige fab-investeringen en AI-vraag, terwijl sommige fondsen onder druk staan door regelgevingsrisico's en macro-economische onzekerheid. Aangezien we een gedisciplineerde benadering hanteren en transactiekosten minimaliseren, kiezen we vandaag voor een afwachtende houding (HOLD) voor alle posities om eerst meer stabiliteit en duidelijke langetermijntrends af te wachten.",
   "closed_trades_won": 0,
   "closed_trades_total": 0,
   "last_run_source": "schedule"
