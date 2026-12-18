@@ -1,8 +1,8 @@
 {
   "cash_eur": 10000.0,
   "positions": {},
-  "last_updated": "2026-12-17",
-  "market_summary_nl": "De marktomgeving toont op dag 3 gemengde signalen in de techsector met sterke stijgingen bij chipgerelateerde aandelen zoals ASML en AMD door gunstige fab-investeringen en AI-vraag, terwijl sommige fondsen onder druk staan door regelgevingsrisico's en macro-economische onzekerheid. Aangezien we een gedisciplineerde benadering hanteren en transactiekosten minimaliseren, kiezen we vandaag voor een afwachtende houding (HOLD) voor alle posities om eerst meer stabiliteit en duidelijke langetermijntrends af te wachten.",
+  "last_updated": "2026-12-18",
+  "market_summary_nl": "De markten tonen gemengde signalen met neerwaartse druk door tegenvallende resultaten en prognoses in de chipsector (zoals Micron), terwijl bredere indices en sommige techwaarden zich proberen te herstellen. Gezien de vroege fase van de paper-trading test en de volatiliteit handhaaf ik een prudente houding en kies ik vandaag voor een volledig liquide portefeuille met alleen HOLD-posities om onnodige transactiekosten te vermijden.",
   "closed_trades_won": 0,
   "closed_trades_total": 0,
   "last_run_source": "schedule"
