@@ -54,5 +54,12 @@
     "cash_eur": 10000.0,
     "benchmark_value_eur": 10440.0,
     "benchmark_raw_eur": 170.36
+  },
+  {
+    "date": "2026-12-25",
+    "total_value_eur": 10000.0,
+    "cash_eur": 10000.0,
+    "benchmark_value_eur": 10440.0,
+    "benchmark_raw_eur": 170.36
   }
 ]
