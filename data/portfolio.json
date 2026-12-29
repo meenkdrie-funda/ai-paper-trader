@@ -1,8 +1,8 @@
 {
   "cash_eur": 10000.0,
   "positions": {},
-  "last_updated": "2026-12-25",
-  "market_summary_nl": "Vandaag is het 25 december 2026 en zijn de markten gesloten (tradable_today is false voor alle tickers). Er is geen verse handel mogelijk en we handelen niet onnodig om kosten te besparen. Alle posities blijven gehandhaafd als HOLD in lijn met ons gedisciplineerde beleid.",
+  "last_updated": "2026-12-29",
+  "market_summary_nl": "De markten worden op 29 december 2026 gedomineerd door geopolitieke spanningen na een gerichte Amerikaanse militaire actie in Cuba en de definitieve invoering van strengere chip-exportrestricties naar China. De meeste aandelen hebben vandaag geen verse koers omdat tradable_today op false staat, en er is in deze vroege testfase discipline vereist om niet onnodig te handelen. Daarom wordt de portefeuille volledig in cash aangehouden en kiest het systeem voor een afwachtende houding (HOLD) op alle tickers.",
   "closed_trades_won": 0,
   "closed_trades_total": 0,
   "last_run_source": "schedule"
