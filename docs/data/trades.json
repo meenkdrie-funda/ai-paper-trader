@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "date": "2026-12-30",
+    "ticker": "ASML.AS",
+    "action": "BUY",
+    "quantity": 1,
+    "price_eur": 1294.6,
+    "cost_eur": 3.29,
+    "realized_pnl_eur": null,
+    "reasoning_nl": "Grote order van $6,9 miljard van SK Hynix biedt sterke omzetzekerheid en positieve katalysator met opwaarts momentum."
+  },
+  {
+    "date": "2026-12-30",
+    "ticker": "VWCE.DE",
+    "action": "BUY",
+    "quantity": 8,
+    "price_eur": 173.14,
+    "cost_eur": 3.39,
+    "realized_pnl_eur": null,
+    "reasoning_nl": "Aankoop ter spreiding en benchmarkvolging; sterk technisch profiel vlak bij het hoogste punt van het jaar."
+  }
+]

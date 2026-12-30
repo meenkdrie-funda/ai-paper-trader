@@ -1,8 +1,23 @@
 {
-  "cash_eur": 10000.0,
-  "positions": {},
-  "last_updated": "2026-12-29",
-  "market_summary_nl": "De markten tonen gemengde signalen aan het einde van december, waarbij technologie en AI-aandelen onder druk staan door zorgen over regelgeving, cyberincidenten (zoals bij Google's Gemini) en kapitaalintensiteit. Defensieve sectoren, energie en brede indices zoals VWCE tonen daarentegen veerkracht. De portefeuille blijft vandaag grotendeels in cash om onnodige transactiekosten te vermijden en de selectiviteit te waarborgen.",
+  "cash_eur": 7313.6,
+  "positions": {
+    "ASML.AS": {
+      "quantity": 1,
+      "avg_price_eur": 1294.6,
+      "current_price_eur": 1294.6,
+      "stop_loss_eur": 1180.0,
+      "take_profit_eur": 1420.0
+    },
+    "VWCE.DE": {
+      "quantity": 8,
+      "avg_price_eur": 173.14,
+      "current_price_eur": 173.14,
+      "stop_loss_eur": 160.0,
+      "take_profit_eur": 188.0
+    }
+  },
+  "last_updated": "2026-12-30",
+  "market_summary_nl": "Op dag 11 van de 90-daagse test zien we gemengde bewegingen in de markten, met druk op Amerikaanse techaandelen door AI-onzekerheden en stijgende componentkosten. ASML toont sterk opwaarts momentum dankzij een omvangrijke order van $6,9 miljard van SK Hynix. Broad market index ETF (VWCE) blijft stabiel presteren vlak nabij de hoogste jaarkoers. We openen voorzichtige posities in ASML en VWCE.DE om mee te profiteren van positief momentum en spreiding, terwijl we bij overgekochte (Tesla) of technisch zwakke aandelen (Nvidia, Alphabet) aan de zijlijn blijven.",
   "closed_trades_won": 0,
   "closed_trades_total": 0,
   "last_run_source": "schedule"
