@@ -75,5 +75,12 @@
     "cash_eur": 7313.6,
     "benchmark_value_eur": 10610.37,
     "benchmark_raw_eur": 173.14
+  },
+  {
+    "date": "2026-12-31",
+    "total_value_eur": 9988.92,
+    "cash_eur": 7313.6,
+    "benchmark_value_eur": 10610.37,
+    "benchmark_raw_eur": 173.14
   }
 ]
